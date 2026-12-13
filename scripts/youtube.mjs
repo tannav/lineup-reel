@@ -10,7 +10,14 @@
 //   node scripts/youtube.mjs          send today's Short (skips quietly without the webhook)
 //   node scripts/youtube.mjs --print  print the title and description, send nothing
 //
-// Env: MAKE_YOUTUBE_WEBHOOK (secret; never printed), SLATE_CARD_URL (defaults to the worker).
+// The description ends with the day's design as a stable token ("design: B"), so Shorts can be
+// grouped by design in YouTube Studio. The title never changes with the design: a different title
+// would be a second difference between the designs, and the test couldn't tell them apart.
+//
+// Env: MAKE_YOUTUBE_WEBHOOK (secret; never printed), SLATE_CARD_URL (defaults to the worker),
+// REEL_DESIGN (the design daily.mjs rendered; without it, the same rule picks it again).
+import { pickDesign } from '../src/designs.js';
+
 const BASE = (process.env.SLATE_CARD_URL || 'https://slate-card.thelineup-is.workers.dev').replace(/\/$/, '');
 const SITE = 'https://www.thelineup.is';
 const APP = 'https://apps.apple.com/us/app/the-lineup-is/id6760086098';
@@ -23,23 +30,31 @@ export function shortDate(dateStr) {
 
 // The title is the question people search ("best games to watch tonight"), the date, and the
 // top game, which is the part that makes one day's Short different from the next.
-export function shortMeta(p) {
+export function shortMeta(p, design = pickDesign(p)) {
   const rows = (p.rows || []).slice(0, 5);
   const top = rows[0]?.matchup || '';
   let title = `Best games to watch tonight, ${shortDate(p.dateStr)}${top ? `: ${top}` : ''} #Shorts`;
   if (title.length > 100) title = `Best games to watch tonight, ${shortDate(p.dateStr)} #Shorts`;
-  const lines = rows.map((r) => {
-    const when = r.capsule?.text ? ` · ${r.capsule.text}` : '';
-    return `${r.rank}. ${r.matchup}${when}${r.why ? `\n${r.why}` : ''}`;
-  });
+  const when = (r) => (r.capsule?.text ? ` · ${r.capsule.text}` : '');
+  // The description says what the video says: design B is the one game, so its description
+  // leads with that game and lists the next two as "also tonight", never "the best five".
+  const body = design === 'B'
+    ? [
+        rows.length === 1 ? p.headline?.plain || '' : `${p.total ? `${p.total} games today. ` : ''}Here's the one to watch.`,
+        `${top}${when(rows[0] || {})}${rows[0]?.why ? `\n${rows[0].why}` : ''}`,
+        rows.length > 1 ? `Also tonight:\n${rows.slice(1, 3).map((r) => `${r.matchup}${when(r)}`).join('\n')}` : '',
+      ]
+    : [
+        p.headline?.plain || '',
+        rows.map((r) => `${r.rank}. ${r.matchup}${when(r)}${r.why ? `\n${r.why}` : ''}`).join('\n\n'),
+      ];
   const description = [
-    p.headline?.plain || '',
-    lines.join('\n\n'),
+    ...body,
     `Every game tonight, ranked: ${SITE}/tonight`,
     `The Lineup Is ranks every game by whether it's worth watching and tells you why. Free on iPhone and iPad: ${APP}`,
     '#Shorts',
   ].filter(Boolean).join('\n\n');
-  return { title, description: description.slice(0, 4900) };
+  return { title, description: `${description.slice(0, 4880)}\n\ndesign: ${design}` };
 }
 
 async function main() {
@@ -47,7 +62,8 @@ async function main() {
   if (!res.ok) throw new Error(`props: HTTP ${res.status}`);
   const p = await res.json();
   if (p.state === 'empty' || !p.rows?.length) { console.log(`${p.dateStr}: a quiet day, no Short.`); return; }
-  const meta = shortMeta(p);
+  const design = process.env.REEL_DESIGN || pickDesign(p);
+  const meta = shortMeta(p, design);
   if (print) { console.log(`${meta.title}\n\n${meta.description}`); return; }
   const hook = process.env.MAKE_YOUTUBE_WEBHOOK;
   if (!hook) { console.log('MAKE_YOUTUBE_WEBHOOK is not set; skipping the Short.'); return; }
@@ -57,7 +73,7 @@ async function main() {
   const r = await fetch(hook, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ date: p.dateStr, video_url, ...meta }),
+    body: JSON.stringify({ date: p.dateStr, video_url, design, ...meta }),
     signal: AbortSignal.timeout(60e3),
   });
   // Only the status: the response and the URL could identify the scenario.

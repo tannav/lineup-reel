@@ -13,6 +13,8 @@ Renders the daily Instagram Reel for [The Lineup Is](https://www.thelineup.is): 
   - Bar 5: the App Store card.
 
   Everything stays in the band every view of a Reel leaves clear: under the Reels tab's header and above its caption and buttons, and inside the feed's 4:5 crop (below its name and audio line) and the profile grid's 3:4 crop.
+- `src/OneGame.jsx`: design B, "the one game". The day's top game at full size: both logo discs, the matchup, its time and channel, and the whole read. The next best games are named under it near the end. It uses DailyCard's pieces, track and length, and the same App Store card.
+- `src/designs.js`: which design a day gets. One or two games: B. Three or more: the designs take turns, one step a day from a fixed date (`ROTATION`, `EPOCH`), so each one gets big days and small days. Adding a design is one entry in `ROTATION` and one in `DESIGNS`. The upload carries the design (`design=` on `POST /reel`). The Short's description ends with a `design: B` line, so YouTube Studio can tell the designs apart. The title is the same for every design.
 - `scripts/music.py`: the soundtrack, one piece per weekday. It uses the standard library only, so there's nothing to license. Tempo, key and chords come from `src/tracks.json`, which the video reads too, so the cuts land on the music.
 - `scripts/daily.mjs`: fetch, render, upload. `--check` says whether a run is due without installing anything.
 
@@ -22,6 +24,9 @@ Renders the daily Instagram Reel for [The Lineup Is](https://www.thelineup.is): 
 npm ci
 npm run studio                    # preview with sample data
 node scripts/daily.mjs --local    # render today's Reel to out/<date>.mp4
+node scripts/daily.mjs --local --design=B              # force a design, to out/<date>-B.mp4
+node scripts/daily.mjs --local --props=saved.json      # render saved props instead of today's
+npm test                          # the design rule and the Short's metadata
 python3 scripts/music.py          # all seven soundtracks, to public/music/
 ```
 

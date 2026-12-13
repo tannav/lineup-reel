@@ -7,7 +7,8 @@
   "scripts": {
     "studio": "remotion studio src/index.js",
     "music": "python3 scripts/music.py",
-    "daily": "node scripts/daily.mjs"
+    "daily": "node scripts/daily.mjs",
+    "test": "node --test"
   },
   "dependencies": {
     "@remotion/cli": "4.0.534",
