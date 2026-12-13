@@ -1,6 +1,7 @@
 import React from 'react';
 import { Composition } from 'remotion';
 import { DailyCard, FPS, timeline } from './DailyCard.jsx';
+import { OneGame } from './OneGame.jsx';
 
 // Sample props for the studio (`npm run studio`); the daily render passes the worker's
 // /reel/props.json plus the track scripts/music.py made for the day.
@@ -14,15 +15,20 @@ const sample = {
   ],
 };
 
+// One composition per design (src/designs.js), all the same size and length: the day's track
+// sets the length, so a design can't run long or short of the music.
+const card = {
+  fps: FPS,
+  width: 1080,
+  height: 1920,
+  durationInFrames: timeline(sample.weekday).duration,
+  defaultProps: sample,
+  calculateMetadata: ({ props }) => ({ durationInFrames: timeline(props.weekday).duration }),
+};
+
 export const Root = () => (
-  <Composition
-    id="DailyCard"
-    component={DailyCard}
-    fps={FPS}
-    width={1080}
-    height={1920}
-    durationInFrames={timeline(sample.weekday).duration}
-    defaultProps={sample}
-    calculateMetadata={({ props }) => ({ durationInFrames: timeline(props.weekday).duration })}
-  />
+  <>
+    <Composition id="DailyCard" component={DailyCard} {...card} />
+    <Composition id="OneGame" component={OneGame} {...card} />
+  </>
 );

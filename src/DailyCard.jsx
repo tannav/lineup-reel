@@ -11,21 +11,21 @@ import tracks from './tracks.json';
 import { CUES } from './cues.js';
 
 export const FPS = 30;
-const PAD_X = 72;
+export const PAD_X = 72;
 // Instagram shows this 1080x1920 video three ways. The Reels tab shows all of it, under its own
 // header (the top ~220 px) and over the caption, the audio line and the buttons (the bottom 440).
 // A feed post crops the middle 4:5 (rows 285-1635) and lays the name and "Original audio" over the
 // crop's top ~120 px. The profile grid crops the middle 3:4 (rows 240-1680). Only rows 420-1480
 // are clear in all three, so the content starts at SAFE_TOP and ends SAFE_BOTTOM from the bottom.
-const SAFE_TOP = 420;
-const SAFE_BOTTOM = 440;
-const WHITE = '#FFFFFF';
-const CREAM = '#F3D9B8';
+export const SAFE_TOP = 420;
+export const SAFE_BOTTOM = 440;
+export const WHITE = '#FFFFFF';
+export const CREAM = '#F3D9B8';
 const LIVE = '#E0412F';
 // Inter comes from Google Fonts. The serif is The Lineup Is's own typeface, loaded from the
 // website at render time; it is not part of this repository.
-const { fontFamily: SANS } = loadInter('normal', { weights: ['400', '500', '600', '700'], subsets: ['latin', 'latin-ext'] });
-const SERIF = 'PP Editorial New';
+export const { fontFamily: SANS } = loadInter('normal', { weights: ['400', '500', '600', '700'], subsets: ['latin', 'latin-ext'] });
+export const SERIF = 'PP Editorial New';
 loadFont({ family: SERIF, url: 'https://www.thelineup.is/fonts/PPEditorialNew-Italic.otf', style: 'italic', weight: '400' });
 
 // Frames for every beat-locked moment (cues.js); music.py schedules the same beats.
@@ -64,15 +64,15 @@ const clamp = (t, max) => {
   return (w > max * 0.6 ? cut.slice(0, w) : cut).replace(/[,;:\s]+$/, '') + '…';
 };
 
-const hold = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' };
+export const hold = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' };
 
-function useArrive(at, config = {}) {
+export function useArrive(at, config = {}) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   return spring({ frame: frame - at, fps, config: { damping: 18, mass: 0.9, ...config } });
 }
 
-const Disc = ({ src, mono, size }) => (
+export const Disc = ({ src, mono, size }) => (
   <div style={{ width: size, height: size, borderRadius: size / 2, background: WHITE, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: '0 11px 22px rgba(0,0,0,.14)', flex: 'none' }}>
     {src
       ? <Img src={src} style={{ width: size * 0.74, height: size * 0.74, objectFit: 'contain' }} />
@@ -90,7 +90,7 @@ const Pair = ({ row, size }) => (row.isEvent || !row.awayMonogram
   ));
 
 // The live capsule's dot pulses on the beat.
-const Capsule = ({ capsule, size, beat }) => {
+export const Capsule = ({ capsule, size, beat }) => {
   const frame = useCurrentFrame();
   const phase = (frame % beat) / beat;
   const pulse = 1 + 0.45 * Math.exp(-phase * 5);
@@ -125,7 +125,7 @@ function splitHeadline(h) {
   return i > 0 ? { first: h.lead.slice(0, i + 1), rest: h.lead.slice(i + 2) } : { first: '', rest: h.lead };
 }
 
-const Headline = ({ headline, total, tl }) => {
+export const Headline = ({ headline, total, tl }) => {
   const frame = useCurrentFrame();
   const { first, rest } = splitHeadline(headline);
   const l1 = useArrive(tl.line1);
@@ -165,7 +165,7 @@ const Card = (props) => {
   );
 };
 
-const EndCard = ({ tl }) => {
+export const EndCard = ({ tl }) => {
   const frame = useCurrentFrame();
   const dim = interpolate(frame, [tl.end - 2, tl.end + 10], [0, 1], hold);
   const icon = useArrive(tl.end, { damping: 13 });

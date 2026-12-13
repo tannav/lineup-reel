@@ -10,7 +10,14 @@
 //   node scripts/youtube.mjs          send today's Short (skips quietly without the webhook)
 //   node scripts/youtube.mjs --print  print the title and description, send nothing
 //
-// Env: MAKE_YOUTUBE_WEBHOOK (secret; never printed), SLATE_CARD_URL (defaults to the worker).
+// The description ends with the day's design as a stable token ("design: B"), so Shorts can be
+// grouped by design in YouTube Studio. The title never changes with the design: a different title
+// would be a second difference between the designs, and the test couldn't tell them apart.
+//
+// Env: MAKE_YOUTUBE_WEBHOOK (secret; never printed), SLATE_CARD_URL (defaults to the worker),
+// REEL_DESIGN (the design daily.mjs rendered; without it, the same rule picks it again).
+import { pickDesign } from '../src/designs.js';
+
 const BASE = (process.env.SLATE_CARD_URL || 'https://slate-card.thelineup-is.workers.dev').replace(/\/$/, '');
 const SITE = 'https://www.thelineup.is';
 const APP = 'https://apps.apple.com/us/app/the-lineup-is/id6760086098';
@@ -23,7 +30,7 @@ export function shortDate(dateStr) {
 
 // The title is the question people search ("best games to watch tonight"), the date, and the
 // top game, which is the part that makes one day's Short different from the next.
-export function shortMeta(p) {
+export function shortMeta(p, design = pickDesign(p)) {
   const rows = (p.rows || []).slice(0, 5);
   const top = rows[0]?.matchup || '';
   let title = `Best games to watch tonight, ${shortDate(p.dateStr)}${top ? `: ${top}` : ''} #Shorts`;
@@ -39,7 +46,7 @@ export function shortMeta(p) {
     `The Lineup Is ranks every game by whether it's worth watching and tells you why. Free on iPhone and iPad: ${APP}`,
     '#Shorts',
   ].filter(Boolean).join('\n\n');
-  return { title, description: description.slice(0, 4900) };
+  return { title, description: `${description.slice(0, 4880)}\n\ndesign: ${design}` };
 }
 
 async function main() {
@@ -47,7 +54,8 @@ async function main() {
   if (!res.ok) throw new Error(`props: HTTP ${res.status}`);
   const p = await res.json();
   if (p.state === 'empty' || !p.rows?.length) { console.log(`${p.dateStr}: a quiet day, no Short.`); return; }
-  const meta = shortMeta(p);
+  const design = process.env.REEL_DESIGN || pickDesign(p);
+  const meta = shortMeta(p, design);
   if (print) { console.log(`${meta.title}\n\n${meta.description}`); return; }
   const hook = process.env.MAKE_YOUTUBE_WEBHOOK;
   if (!hook) { console.log('MAKE_YOUTUBE_WEBHOOK is not set; skipping the Short.'); return; }
@@ -57,7 +65,7 @@ async function main() {
   const r = await fetch(hook, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ date: p.dateStr, video_url, ...meta }),
+    body: JSON.stringify({ date: p.dateStr, video_url, design, ...meta }),
     signal: AbortSignal.timeout(60e3),
   });
   // Only the status: the response and the URL could identify the scenario.

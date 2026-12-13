@@ -51,6 +51,7 @@ jobs:
       - if: steps.due.outputs.due == 'true'
         run: npm ci && npx remotion browser ensure
       - name: Render, upload, post
+        id: render
         if: steps.due.outputs.due == 'true'
         env:
           SLATE_CARD_REEL_SECRET: ${{ secrets.SLATE_CARD_REEL_SECRET }}
@@ -61,4 +62,6 @@ jobs:
         if: steps.due.outputs.due == 'true' && inputs.mode != 'dry'
         env:
           MAKE_YOUTUBE_WEBHOOK: ${{ secrets.MAKE_YOUTUBE_WEBHOOK }}
+          # The design the render step used (A, B, ...), for the description's "design:" line.
+          REEL_DESIGN: ${{ steps.render.outputs.design }}
         run: node scripts/youtube.mjs
