@@ -6,10 +6,12 @@ name: Daily Reel
 
 on:
   schedule:
-    # 1:05 PM Eastern: 17:05 UTC in EDT, 18:05 UTC in EST. Both fire; a run before the card or
-    # after the day's Reel is up stops at the check, before installing anything.
-    - cron: '5 17 * * *'
-    - cron: '5 18 * * *'
+    # Every 15 minutes from 17:05 to 20:50 UTC: from 1:05 PM Eastern (17:05 UTC in EDT, 18:05 UTC
+    # in EST) on. GitHub starts scheduled runs late, sometimes by an hour or more (12-13: the
+    # 18:05 run hadn't started by 18:59), so the later times are backups. A run
+    # before the card or after the day's Reel is up stops at the check, before installing anything,
+    # and the concurrency group queues runs, so a backup can never post a second Short.
+    - cron: '5,20,35,50 17-20 * * *'
   workflow_dispatch:
     inputs:
       mode:
