@@ -84,7 +84,7 @@ test('the Short ends with the design token, and the title is the same for every 
   assert.equal(a.title, b.title);
   assert.match(a.description, /\n\ndesign: A$/);
   assert.match(b.description, /\n\ndesign: B$/);
-  assert.equal(a.description.replace(/design: A$/, ''), b.description.replace(/design: B$/, ''));
+  // The descriptions differ on purpose: each says what its own video shows (V, 12-13).
   assert.match(shortMeta(p).description, /design: A$/); // the rule, when no design is passed
 });
 
@@ -94,4 +94,16 @@ test('a long description still ends with the token', () => {
   const { description } = shortMeta(p, 'B');
   assert.ok(description.length <= 4900);
   assert.match(description, /design: B$/);
+});
+
+// 12-13 (V): a B day's description says what the video says — the one game, then "also tonight".
+test('design B description leads with the one game and never says "best five"', () => {
+  const p = { dateStr: '20261213', total: 182, headline: { plain: '182 games today. Here are the best five.' },
+    rows: [1, 2, 3, 4, 5].map((n) => ({ rank: n, matchup: `Game ${n}`, capsule: { text: `${n}:00 PM ET` }, why: `why ${n}` })) };
+  const b = shortMeta(p, 'B').description;
+  assert.match(b, /^182 games today\. Here's the one to watch\.\n\nGame 1 · 1:00 PM ET\nwhy 1\n\nAlso tonight:\nGame 2 · 2:00 PM ET\nGame 3 · 3:00 PM ET/);
+  assert.doesNotMatch(b, /best five|Game 4/);
+  assert.match(b, /\ndesign: B$/);
+  assert.match(shortMeta(p, 'A').description, /^182 games today\. Here are the best five\.\n\n1\. Game 1/);
+  assert.equal(shortMeta(p, 'A').title, shortMeta(p, 'B').title);
 });

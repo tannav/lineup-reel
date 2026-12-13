@@ -6,7 +6,7 @@
 // SAFE_BOTTOM, the band every Shorts and Reels view leaves clear.
 import React from 'react';
 import { AbsoluteFill, Audio, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { CREAM, PAD_X, SAFE_BOTTOM, SAFE_TOP, SANS, WHITE, Capsule, Disc, EndCard, Headline, hold, timeline, useArrive } from './DailyCard.jsx';
+import { PAD_X, SAFE_BOTTOM, SAFE_TOP, SANS, WHITE, Capsule, Disc, EndCard, Headline, hold, timeline, useArrive } from './DailyCard.jsx';
 import { oneGameHeadline } from './designs.js';
 
 const PANE_X = 48;
@@ -116,7 +116,7 @@ const Hero = ({ row, t, next, tl }) => {
       {row.why ? <div style={{ marginTop: 30, fontFamily: SANS, fontSize: t.why, lineHeight: 1.32, color: 'rgba(255,255,255,.88)', textWrap: 'pretty', opacity: read, transform: `translateY(${(1 - read) * 24}px)` }}>{row.why}</div> : null}
       {next.length ? (
         <div style={{ marginTop: NEXT.gap, paddingTop: 26, borderTop: '2px solid rgba(255,255,255,.18)', fontFamily: SANS, fontWeight: 500, fontSize: NEXT.size, lineHeight: NEXT.lead, color: 'rgba(255,255,255,.72)', opacity: more, transform: `translateY(${(1 - more) * 16}px)` }}>
-          <span style={{ color: CREAM }}>Next best: </span>
+          <span>Next best: </span>
           {next.map((m, i) => (
             <React.Fragment key={m}>
               {i ? ' and ' : ''}<span style={{ color: WHITE, fontWeight: 600 }}>{m}</span>

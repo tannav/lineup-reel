@@ -35,13 +35,21 @@ export function shortMeta(p, design = pickDesign(p)) {
   const top = rows[0]?.matchup || '';
   let title = `Best games to watch tonight, ${shortDate(p.dateStr)}${top ? `: ${top}` : ''} #Shorts`;
   if (title.length > 100) title = `Best games to watch tonight, ${shortDate(p.dateStr)} #Shorts`;
-  const lines = rows.map((r) => {
-    const when = r.capsule?.text ? ` · ${r.capsule.text}` : '';
-    return `${r.rank}. ${r.matchup}${when}${r.why ? `\n${r.why}` : ''}`;
-  });
+  const when = (r) => (r.capsule?.text ? ` · ${r.capsule.text}` : '');
+  // The description says what the video says: design B is the one game, so its description
+  // leads with that game and lists the next two as "also tonight", never "the best five".
+  const body = design === 'B'
+    ? [
+        rows.length === 1 ? p.headline?.plain || '' : `${p.total ? `${p.total} games today. ` : ''}Here's the one to watch.`,
+        `${top}${when(rows[0] || {})}${rows[0]?.why ? `\n${rows[0].why}` : ''}`,
+        rows.length > 1 ? `Also tonight:\n${rows.slice(1, 3).map((r) => `${r.matchup}${when(r)}`).join('\n')}` : '',
+      ]
+    : [
+        p.headline?.plain || '',
+        rows.map((r) => `${r.rank}. ${r.matchup}${when(r)}${r.why ? `\n${r.why}` : ''}`).join('\n\n'),
+      ];
   const description = [
-    p.headline?.plain || '',
-    lines.join('\n\n'),
+    ...body,
     `Every game tonight, ranked: ${SITE}/tonight`,
     `The Lineup Is ranks every game by whether it's worth watching and tells you why. Free on iPhone and iPad: ${APP}`,
     '#Shorts',
