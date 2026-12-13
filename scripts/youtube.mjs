@@ -36,7 +36,7 @@ export function shortMeta(p) {
     p.headline?.plain || '',
     lines.join('\n\n'),
     `Every game tonight, ranked: ${SITE}/tonight`,
-    `The Lineup Is ranks every game by whether it's worth watching and tells you why. Free on iPhone: ${APP}`,
+    `The Lineup Is ranks every game by whether it's worth watching and tells you why. Free on iPhone and iPad: ${APP}`,
     '#Shorts',
   ].filter(Boolean).join('\n\n');
   return { title, description: description.slice(0, 4900) };
