@@ -28,6 +28,16 @@ export function shortDate(dateStr) {
   return `${months[Number(dateStr.slice(4, 6)) - 1]} ${Number(dateStr.slice(6, 8))}`;
 }
 
+// The day's hashtags, from the worker's caption (its last line): the top game's two teams, then
+// each league in the picks, five at most. YouTube links the first three above the title and
+// ignores every hashtag on a video that has more than 15. A vertical video under three minutes is
+// a Short on its own, so the description doesn't spend a tag on #Shorts.
+export function captionHashtags(p) {
+  const last = String(p.caption || '').trim().split('\n').pop().trim();
+  if (!/^#\w+(\s+#\w+)*$/.test(last)) return [];
+  return [...new Set(last.split(/\s+/))].filter((t) => t.toLowerCase() !== '#shorts').slice(0, 5);
+}
+
 // The title is the question people search ("best games to watch tonight"), the date, and the
 // top game, which is the part that makes one day's Short different from the next.
 export function shortMeta(p, design = pickDesign(p)) {
@@ -52,7 +62,7 @@ export function shortMeta(p, design = pickDesign(p)) {
     ...body,
     `Every game tonight, ranked: ${SITE}/tonight`,
     `The Lineup Is ranks every game by whether it's worth watching and tells you why. Free on iPhone and iPad: ${APP}`,
-    '#Shorts',
+    captionHashtags(p).join(' '),
   ].filter(Boolean).join('\n\n');
   return { title, description: `${description.slice(0, 4880)}\n\ndesign: ${design}` };
 }
