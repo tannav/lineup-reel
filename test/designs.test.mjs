@@ -107,3 +107,15 @@ test('design B description leads with the one game and never says "best five"', 
   assert.match(shortMeta(p, 'A').description, /^182 games today\. Here are the best five\.\n\n1\. Game 1/);
   assert.equal(shortMeta(p, 'A').title, shortMeta(p, 'B').title);
 });
+
+// 12-18 (V): the day's hashtags (teams, then leagues) end the description instead of #Shorts.
+test('the description carries the day\'s hashtags, five at most, before the design token', async () => {
+  const { captionHashtags } = await import('../scripts/youtube.mjs');
+  const p = { dateStr: '20261218', total: 120, headline: { plain: '120 games today.' },
+    caption: 'Tonight\n\n#Indiana #BYU #CollegeFootball #MLS #SerieA',
+    rows: [{ rank: 1, matchup: 'Indiana at BYU', capsule: { text: '8:00 PM ET' }, why: 'w' }] };
+  assert.deepEqual(captionHashtags(p), ['#Indiana', '#BYU', '#CollegeFootball', '#MLS', '#SerieA']);
+  assert.match(shortMeta(p, 'A').description, /\n\n#Indiana #BYU #CollegeFootball #MLS #SerieA\n\ndesign: A$/);
+  assert.equal(captionHashtags({ caption: 'No tags here' }).length, 0);
+  assert.deepEqual(captionHashtags({ caption: 'x\n#A1 #B2 #C3 #D4 #E5 #F6 #A1' }), ['#A1', '#B2', '#C3', '#D4', '#E5']);
+});
