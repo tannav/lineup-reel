@@ -2,7 +2,7 @@
 
 Renders the daily Instagram Reel for [The Lineup Is](https://www.thelineup.is): the day's card building itself to a soundtrack generated from scratch. It lives in a public repository because public repositories get free GitHub Actions minutes. Nothing secret is in it.
 
-**How a day goes.** At 1 PM Eastern the slate-card worker posts the day's card and keeps the games it posted. At 1:05 PM the workflow here fetches those games from the worker, makes the day's soundtrack, renders a 9:16 video with [Remotion](https://www.remotion.dev) and uploads it. The worker posts it to the Reels tab.
+**How a day goes.** At 8 AM Eastern the slate-card worker makes the day's card, keeps the games on it and starts the workflow here (a GitHub cron at 8:05 and every 15 minutes after is the backup). The workflow fetches those games from the worker, makes the day's soundtrack, renders a 9:16 video with [Remotion](https://www.remotion.dev) and uploads it. The worker posts it to the Reels tab.
 
 ## The pieces
 

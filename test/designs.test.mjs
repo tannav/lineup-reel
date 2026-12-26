@@ -119,3 +119,22 @@ test('the description carries the day\'s hashtags, five at most, before the desi
   assert.equal(captionHashtags({ caption: 'No tags here' }).length, 0);
   assert.deepEqual(captionHashtags({ caption: 'x\n#A1 #B2 #C3 #D4 #E5 #F6 #A1' }), ['#A1', '#B2', '#C3', '#D4', '#E5']);
 });
+
+// 12-26 (V): the title opens with the top game's why (the hook), then as many tags as fit in 100.
+test('the title is the hook, then hashtags that fit', async () => {
+  const { shortTitle, TITLE_MAX } = await import('../scripts/youtube.mjs');
+  const caption = 'x\n\n#ManCity #Newcastle #PremierLeague #NHL #WhatToWatch';
+  const game = (matchup, why) => ({ dateStr: '20261226', caption, rows: [{ rank: 1, matchup, why }] });
+  // The why names a team: it stands alone, and tags fill the rest.
+  assert.equal(shortTitle(game('Man City at Newcastle', 'Haaland has four goals in three games as Manchester City visit Newcastle United')),
+    'Haaland has four goals in three games as Manchester City visit Newcastle United #ManCity #Newcastle');
+  // The why names neither team: the matchup goes in front.
+  assert.equal(shortTitle(game('Lightning at Panthers', 'Kucherov has 26 assists in his last 20.')),
+    'Lightning at Panthers: Kucherov has 26 assists in his last 20 #ManCity #Newcastle #PremierLeague');
+  // No why, or one too long for the title: the matchup and "the game to watch today".
+  assert.match(shortTitle(game('Man City at Newcastle', '')), /^Man City at Newcastle: the game to watch today #ManCity/);
+  assert.match(shortTitle(game('Man City at Newcastle', 'w'.repeat(120))), /^Man City at Newcastle: the game to watch today/);
+  for (const why of ['', 'short', 'w'.repeat(99), 'w'.repeat(300)]) assert.ok(shortTitle(game('A at B', why)).length <= TITLE_MAX);
+  // No tags in the caption: the title is just the hook.
+  assert.equal(shortTitle({ dateStr: '20261226', rows: [{ matchup: 'Indiana at BYU', why: 'Indiana are unbeaten' }] }), 'Indiana are unbeaten');
+});

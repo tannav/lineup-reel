@@ -38,13 +38,32 @@ export function captionHashtags(p) {
   return [...new Set(last.split(/\s+/))].filter((t) => t.toLowerCase() !== '#shorts').slice(0, 5);
 }
 
-// The title is the question people search ("best games to watch tonight"), the date, and the
-// top game, which is the part that makes one day's Short different from the next.
+// The title opens with the top game's own reason to watch (its "why", the same line the video
+// shows), so each day's Short reads differently and starts with a hook, not a date. When the why
+// names neither team, the matchup goes in front. Then the day's hashtags, as many as fit in
+// YouTube's 100 characters. No why, or one too long: the matchup and "the game to watch today".
+export const TITLE_MAX = 100;
+export function shortTitle(p) {
+  const top = (p.rows || [])[0] || {};
+  const matchup = top.matchup || '';
+  const why = String(top.why || '').trim().replace(/[.\s]+$/, '');
+  const names = matchup.split(/\s+(?:at|vs\.?|v)\s+/i).flatMap((side) => side.split(/\s+/)).filter((w) => w.length >= 4);
+  const namesATeam = names.some((w) => why.toLowerCase().includes(w.toLowerCase()));
+  const hook = why && (namesATeam || !matchup ? why : `${matchup}: ${why}`);
+  const fallback = matchup ? `${matchup}: the game to watch today` : `Best games to watch today, ${shortDate(p.dateStr)}`;
+  const base = hook && hook.length <= TITLE_MAX ? hook : fallback;
+  let title = base;
+  for (const tag of captionHashtags(p)) {
+    if (`${title} ${tag}`.length > TITLE_MAX) break;
+    title = `${title} ${tag}`;
+  }
+  return title;
+}
+
 export function shortMeta(p, design = pickDesign(p)) {
   const rows = (p.rows || []).slice(0, 5);
   const top = rows[0]?.matchup || '';
-  let title = `Best games to watch tonight, ${shortDate(p.dateStr)}${top ? `: ${top}` : ''} #Shorts`;
-  if (title.length > 100) title = `Best games to watch tonight, ${shortDate(p.dateStr)} #Shorts`;
+  const title = shortTitle(p);
   const when = (r) => (r.capsule?.text ? ` · ${r.capsule.text}` : '');
   // The description says what the video says: design B is the one game, so its description
   // leads with that game and lists the next two as "also tonight", never "the best five".
