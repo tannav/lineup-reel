@@ -1,17 +1,19 @@
 # The Lineup Is's daily Instagram Reel: the day's card as a 9:16 video with its own generated
-# soundtrack, uploaded to the slate-card worker, which posts it. It follows the 1 PM ET card and
+# soundtrack, uploaded to the slate-card worker, which posts it. It follows the 8 AM ET card and
 # animates the same games, then sends the same video to YouTube as a Short. Needs the secret
 # SLATE_CARD_REEL_SECRET; the Short also needs MAKE_YOUTUBE_WEBHOOK.
 name: Daily Reel
 
 on:
   schedule:
-    # Every 15 minutes from 17:05 to 20:50 UTC: from 1:05 PM Eastern (17:05 UTC in EDT, 18:05 UTC
-    # in EST) on. GitHub starts scheduled runs late, sometimes by an hour or more (12-13: the
-    # 18:05 run hadn't started by 18:59), so the later times are backups. A run
-    # before the card or after the day's Reel is up stops at the check, before installing anything,
-    # and the concurrency group queues runs, so a backup can never post a second Short.
-    - cron: '5,20,35,50 17-20 * * *'
+    # The slate-card worker starts this workflow itself (workflow_dispatch) right after the 8 AM ET
+    # card, because GitHub drops most scheduled runs and starts the rest late (12-25: the only run
+    # of sixteen started at 21:55 UTC, almost five hours after the first slot). These times are
+    # backups: every 15 minutes from 12:05 to 15:50 UTC, from 8:05 AM Eastern (12:05 UTC in EDT,
+    # 13:05 UTC in EST) on. A run before the card or after the day's Reel is up stops at the
+    # check, before installing anything, and the concurrency group queues runs, so a backup can
+    # never post a second Short.
+    - cron: '5,20,35,50 12-15 * * *'
   workflow_dispatch:
     inputs:
       mode:

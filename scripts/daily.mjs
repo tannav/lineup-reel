@@ -2,7 +2,7 @@
 // The daily Reel, end to end: today's props from the worker, the day's track, the render, and the
 // upload. The worker stores the MP4, serves it to Instagram and posts it once a day.
 //
-//   node scripts/daily.mjs            render, upload, post: once the 1 PM card has run, once a day
+//   node scripts/daily.mjs            render, upload, post: once the 8 AM card has run, once a day
 //   node scripts/daily.mjs --dry      render and upload, but don't post
 //   node scripts/daily.mjs --local    render only, to out/<date>.mp4
 //   node scripts/daily.mjs --force    post now, even before the card or a second time
@@ -67,12 +67,12 @@ function moovFirst(bytes) {
   return false;
 }
 
-// The Reel follows the 1 PM card and animates the model the card posted (props.source 'card').
+// The Reel follows the 8 AM card and animates the model the card posted (props.source 'card').
 function reasonToSkip(p) {
   if (p.state === 'empty' || !p.rows?.length) return `${p.dateStr}: a quiet day, no Reel.`;
   if (local || dry || force) return null;
   if (p.posted) return `${p.dateStr}: today's Reel is already up.`;
-  if (p.source !== 'card') return `${p.dateStr}: the 1 PM card hasn't run yet; the Reel follows it.`;
+  if (p.source !== 'card') return `${p.dateStr}: the 8 AM card hasn't run yet; the Reel follows it.`;
   return null;
 }
 
