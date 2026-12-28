@@ -131,6 +131,9 @@ test('the title is the hook, then hashtags that fit', async () => {
   // The why names neither team: the matchup goes in front.
   assert.equal(shortTitle(game('Lightning at Panthers', 'Kucherov has 26 assists in his last 20.')),
     'Lightning at Panthers: Kucherov has 26 assists in his last 20 #ManCity #Newcastle #PremierLeague');
+  // The matchup doesn't fit in front of a players-only why (12-28): the why alone.
+  assert.match(shortTitle(game('Timberwolves at Nuggets', 'Edwards and Jokic headline a West matchup after splitting their April meetings')),
+    /^Edwards and Jokic headline a West matchup after splitting their April meetings #ManCity/);
   // No why, or one too long for the title: the matchup and "the game to watch today".
   assert.match(shortTitle(game('Man City at Newcastle', '')), /^Man City at Newcastle: the game to watch today #ManCity/);
   assert.match(shortTitle(game('Man City at Newcastle', 'w'.repeat(120))), /^Man City at Newcastle: the game to watch today/);

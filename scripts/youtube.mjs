@@ -49,9 +49,11 @@ export function shortTitle(p) {
   const why = String(top.why || '').trim().replace(/[.\s]+$/, '');
   const names = matchup.split(/\s+(?:at|vs\.?|v)\s+/i).flatMap((side) => side.split(/\s+/)).filter((w) => w.length >= 4);
   const namesATeam = names.some((w) => why.toLowerCase().includes(w.toLowerCase()));
-  const hook = why && (namesATeam || !matchup ? why : `${matchup}: ${why}`);
+  // A why that names only players ("Edwards and Jokic ...") still beats the fallback when the
+  // matchup won't fit in front of it; the hashtags name the teams.
+  const hooks = why ? (namesATeam || !matchup ? [why] : [`${matchup}: ${why}`, why]) : [];
   const fallback = matchup ? `${matchup}: the game to watch today` : `Best games to watch today, ${shortDate(p.dateStr)}`;
-  const base = hook && hook.length <= TITLE_MAX ? hook : fallback;
+  const base = hooks.find((h) => h.length <= TITLE_MAX) || fallback;
   let title = base;
   for (const tag of captionHashtags(p)) {
     if (`${title} ${tag}`.length > TITLE_MAX) break;
